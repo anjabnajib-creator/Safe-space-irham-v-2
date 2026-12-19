@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Safe Space — Mode Santai</title>
+  <style>
+    :root {
+      --bumble-yellow: #FFC629;
+      --bumble-yellow-dark: #F2B200;
+      --bumble-yellow-soft: #FFF3C4;
+      --bg-page: #FFFBF0;
+      --card-bg: #FFFFFF;
+      --text-main: #1A1A1A;
+      --text-muted: #666666;
+      --skip-color: #4A4A4A;
+      --match-color: #1A1A1A;
+      --radius-card: 26px;
+      --shadow-card: 0 14px 36px rgba(26, 26, 26, 0.12);
+      --shadow-btn: 0 8px 20px rgba(26, 26, 26, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--bg-page);
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      padding: 14px 20px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bumble-yellow);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+
+    .counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #FFFFFF;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .progress-wrap {
+      padding: 0 20px 10px;
+      z-index: 20;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: #EFE7CE;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--bumble-yellow);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Screens */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      z-index: 30;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Cover Screen */
+    .cover-screen {
+      background: var(--bumble-yellow);
+      padding: 36px 28px 34px;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .cover-badge {
+      display: inline-block;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .cover-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .cover-icon {
+      width: 112px;
+      height: 112px;
+      background: #FFFFFF;
+      border-radius: 34px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .cover-title {
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+    }
+
+    .cover-sub {
+      font-size: 15px;
+      line-height: 1.5;
+      max-width: 300px;
+      color: #2B2412;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 16px 22px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-dark {
+      background: var(--text-main);
+      color: #FFFFFF;
+    }
+
+    .btn-white {
+      background: #FFFFFF;
+      color: var(--text-main);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    /* Card Deck Area */
+    .deck-area {
+      flex: 1;
+      position: relative;
+      padding: 4px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-stack {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-height: 540px;
+    }
+
+    .card {
+      position: absolute;
+      inset: 0;
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      touch-action: none;
+      transform-origin: center bottom;
+      transition: transform 0.28s ease, opacity 0.28s ease;
+      will-change: transform;
+    }
+
+    .card.dragging {
+      transition: none;
+      cursor: grabbing;
+    }
+
+    .card.next-card {
+      transform: scale(0.95) translateY(14px);
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card.active-card {
+      z-index: 2;
+    }
+
+    .card-visual {
+      height: 56%;
+      background: var(--bumble-yellow-soft);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-visual svg {
+      width: 78%;
+      height: 78%;
+      max-width: 240px;
+      max-height: 240px;
+    }
+
+    .stamp {
+      position: absolute;
+      top: 22px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      border: 3px solid;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.08s linear;
+    }
+
+    .stamp-like {
+      left: 18px;
+      color: #1A1A1A;
+      background: rgba(255, 198, 41, 0.92);
+      border-color: #1A1A1A;
+      transform: rotate(-12deg);
+    }
+
+    .stamp-skip {
+      right: 18px;
+      color: #FFFFFF;
+      background: rgba(45, 45, 45, 0.88);
+      border-color: #FFFFFF;
+      transform: rotate(12deg);
+    }
+
+    .stamp-super {
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      color: #1A1A1A;
+      background: var(--bumble-yellow);
+      border-color: #1A1A1A;
+    }
+
+    .card-body {
+      height: 44%;
+      padding: 18px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #FFFFFF;
+    }
+
+    .category-pill {
+      align-self: flex-start;
+      background: var(--bumble-yellow-soft);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-text {
+      font-size: 20px;
+      line-height: 1.38;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.3px;
+      margin: 10px 0 auto;
+    }
+
+    .card-hint {
+      font-size: 12px;
+      color: #9A9A9A;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid #F3F0E6;
+    }
+
+    /* Controls Bar */
+    .controls {
+      padding: 10px 24px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 20;
+    }
+
+    .ctrl-btn {
+      border: none;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: var(--shadow-btn);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      color: var(--text-main);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.9);
+    }
+
+    .ctrl-undo {
+      width: 48px;
+      height: 48px;
+      font-size: 20px;
+      color: #777777;
+    }
+
+    .ctrl-skip {
+      width: 62px;
+      height: 62px;
+      font-size: 26px;
+      font-weight: 700;
+      color: #444444;
+    }
+
+    .ctrl-super {
+      width: 54px;
+      height: 54px;
+      font-size: 24px;
+      background: var(--bumble-yellow);
+      color: #1A1A1A;
+    }
+
+    .ctrl-like {
+      width: 62px;
+      height: 62px;
+      font-size: 28px;
+      font-weight: 800;
+      background: var(--text-main);
+      color: var(--bumble-yellow);
+    }
+
+    /* Red Flag Question Screen */
+    .redflag-screen {
+      background: var(--bg-page);
+      padding: 28px 22px 26px;
+      justify-content: center;
+    }
+
+    .rf-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-card);
+      padding: 26px 22px;
+      box-shadow: var(--shadow-card);
+      border: 2px solid var(--bumble-yellow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .rf-title {
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 1.3;
+      letter-spacing: -0.4px;
+    }
+
+    .rf-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .rf-input {
+      width: 100%;
+      border: 2px solid #EFE7CE;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #FFFDF7;
+      outline: none;
+      transition: border-color 0.2s ease;
+      user-select: text;
+    }
+
+    .rf-input:focus {
+      border-color: var(--bumble-yellow);
+      background: #FFFFFF;
+    }
+
+    /* Result / Match Screen */
+    .result-screen {
+      background: var(--bumble-yellow);
+      padding: 28px 20px 24px;
+      overflow-y: auto;
+    }
+
+    .match-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .match-title {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      margin-bottom: 6px;
+    }
+
+    .match-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2B2412;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .summary-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+      max-height: 46dvh;
+      overflow-y: auto;
+    }
+
+    .sum-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin: 12px 0 6px;
+    }
+
+    .sum-section-title:first-child {
+      margin-top: 0;
+    }
+
+    .sum-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sum-list li {
+      font-size: 13px;
+      line-height: 1.4;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #FFFBF0;
+      font-weight: 600;
+    }
+
+    .sum-list.super li {
+      background: var(--bumble-yellow-soft);
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .empty-msg {
+      font-size: 13px;
+      color: #888;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- Main Swipe UI -->
+    <div class="header">
+      <div class="brand">
+        <span class="brand-dot">🐝</span>
+        <span>safe space</span>
+      </div>
+      <div class="counter" id="counter">1 / 20</div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="deck-area">
+      <div class="card-stack" id="cardStack"></div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn ctrl-undo" id="btnUndo" title="Kembali">↺</button>
+      <button class="ctrl-btn ctrl-skip" id="btnSkip" title="Skip">✕</button>
+      <button class="ctrl-btn ctrl-super" id="btnSuper" title="Super Relate">★</button>
+      <button class="ctrl-btn ctrl-like" id="btnLike" title="Cocok">✓</button>
+    </div>
+
+    <!-- Cover Screen -->
+    <div class="screen cover-screen active" id="coverScreen">
+      <div class="cover-badge">Mode Santai · V2</div>
+      <div class="cover-hero">
+        <div class="cover-icon">
+          <svg viewBox="0 0 100 100" width="66" height="66" fill="none">
+            <rect x="14" y="20" width="72" height="60" rx="18" fill="#FFC629" stroke="#1A1A1A" stroke-width="5"/>
+            <path d="M32 50c0-10 8-18 18-18s18 8 18 18c0 12-18 22-18 22S32 62 32 50Z" fill="#1A1A1A"/>
+            <circle cx="44" cy="48" r="3" fill="#FFC629"/>
+            <circle cx="56" cy="48" r="3" fill="#FFC629"/>
+          </svg>
+        </div>
+        <h1 class="cover-title">Safe Space<br/>Swipe Edition</h1>
+        <p class="cover-sub">Nggak ada jawaban salah—tinggal geser kanan kalau cocok, kiri kalau nggak, atau tap ★ kalau ini kamu banget.</p>
+      </div>
+      <button class="btn-primary btn-dark" id="btnStart">Mulai Swipe</button>
+    </div>
+
+    <!-- Red Flag Screen -->
+    <div class="screen redflag-screen" id="redFlagScreen">
+      <div class="rf-card">
+        <span class="category-pill">🚩 Pertanyaan Terakhir</span>
+        <h2 class="rf-title">Satu hal yang menurut kamu auto red flag dari cowok apa?</h2>
+        <p class="rf-sub">Singkat aja nggak apa-apa, dan boleh langsung di-skip kalau lagi mager ngetik.</p>
+        <input
+          type="text"
+          id="redFlagInput"
+          class="rf-input"
+          placeholder="Contoh: nggak konsisten, silent treatment..."
+          maxlength="140"
+        />
+        <button class="btn-primary btn-dark" id="btnFinish">Lihat Hasil</button>
+        <button class="btn-ghost" id="btnSkipRf">Lewati & Lihat Hasil</button>
+      </div>
+    </div>
+
+    <!-- Result / Match Screen -->
+    <div class="screen result-screen" id="resultScreen">
+      <div class="match-header">
+        <div class="match-title">It’s a Match!</div>
+        <div class="match-sub">Makasih udah luangin waktu isi ini santai-santai.</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-num" id="statSuper">0</div>
+          <div class="stat-label">★ Super Relate</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statLike">0</div>
+          <div class="stat-label">✓ Cocok</div>
+        </div>
+      </div>
+
+      <div class="summary-card" id="summaryContent"></div>
+
+      <div class="result-actions">
+        <button class="btn-primary btn-dark" id="btnSendWA">Kirim ke WA Najib</button>
+        <button class="btn-primary btn-white" id="btnRestart">Ulangi dari Awal</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const WA_NUMBER = "6281268104866";
+
+    // Inline flat SVG illustrations (Bumble palette: yellow, black, white, soft gray)
+    const ICONS = {
+      batteryLow: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <rect x="52" y="64" width="106" height="52" rx="12" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <rect x="158" y="79" width="12" height="22" rx="4" fill="#1A1A1A"/>
+          <rect x="64" y="76" width="24" height="28" rx="5" fill="#FFC629"/>
+          <path d="M98 90h42" stroke="#D9CFAF" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round"/>
+          <text x="110" y="148" text-anchor="middle" fill="#1A1A1A" font-size="14" font-weight="800" font-family="sans-serif">recharging...</text>
+        </svg>`,
+      clockChill: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <circle cx="110" cy="90" r="46" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <path d="M110 62v28l20 12" stroke="#1A1A1A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="110" cy="90" r="6" fill="#FFC629" stroke="#1A1A1A" stroke-width="3"/>
+          <path d="M62 46l-8-8M158 46l8-8" stroke="#1A1A1A" stroke-width="5" stroke-linecap="round"/>
+        </svg>`,
+      sparkleMsg: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <rect x="48" y="54" width="124" height="66" rx="20" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <path d="M84 120l-12 18 28-18" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M76 87h68" stroke="#FFC629" stroke-width="8" stroke-linecap="round"/>
+          <path d="M164 42l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10z" fill="#1A1A1A"/>
+        </svg>`,
+      moonChat: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#1A1A1A"/>
+          <path d="M124 44a42 42 0 1 0 36 62 34 34 0 1 1-36-62Z" fill="#FFC629"/>
+          <circle cx="146" cy="56" r="4" fill="#FFFFFF"/>
+          <circle cx="160" cy="74" r="3" fill="#FFFFFF"/>
+          <circle cx="72" cy="58" r="3" fill="#FFFFFF"/>
+          <circle cx="64" cy="116" r="2.5" fill="#FFC629"/>
+        </svg>`,
+      shortChat: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <rect x="44" y="48" width="90" height="34" rx="16" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <rect x="86" y="96" width="90" height="34" rx="16" fill="#FFC629" stroke="#1A1A1A" stroke-width="5"/>
+          <circle cx="72" cy="65" r="4" fill="#1A1A1A"/>
+          <circle cx="89" cy="65" r="4" fill="#1A1A1A"/>
+          <circle cx="106" cy="65" r="4" fill="#1A1A1A"/>
+          <path d="M108 113h44" stroke="#1A1A1A" stroke-width="5" stroke-linecap="round"/>
+        </svg>`,
+      headphones: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <path d="M62 104V90a48 48 0 0 1 96 0v14" stroke="#1A1A1A" stroke-width="8" stroke-linecap="round"/>
+          <rect x="52" y="94" width="24" height="40" rx="12" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <rect x="144" y="94" width="24" height="40" rx="12" fill="#FFC629" stroke="#1A1A1A" stroke-width="5"/>
+        </svg>`,
+      notifBusy: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <rect x="74" y="34" width="72" height="114" rx="16" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <rect x="60" y="54" width="100" height="24" rx="10" fill="#FFC629" stroke="#1A1A1A" stroke-width="4"/>
+          <rect x="68" y="84" width="100" height="24" rx="10" fill="#1A1A1A"/>
+          <circle cx="164" cy="48" r="11" fill="#1A1A1A"/>
+          <text x="164" y="52" text-anchor="middle" fill="#FFC629" font-size="11" font-weight="900">9+</text>
+        </svg>`,
+      randomFun: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <circle cx="88" cy="84" r="32" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <circle cx="136" cy="100" r="28" fill="#FFC629" stroke="#1A1A1A" stroke-width="5"/>
+          <path d="M76 80c6 8 18 8 24 0" stroke="#1A1A1A" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="79" cy="70" r="3" fill="#1A1A1A"/>
+          <circle cx="97" cy="70" r="3" fill="#1A1A1A"/>
+          <path d="M126 100h20" stroke="#1A1A1A" stroke-width="4" stroke-linecap="round"/>
+        </svg>`,
+      calmWave: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <circle cx="110" cy="72" r="22" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <path d="M52 110c14-14 28-14 42 0s28 14 42 0 28-14 42 0" stroke="#1A1A1A" stroke-width="6" stroke-linecap="round"/>
+          <path d="M62 128c14-10 26-10 38 0s26 10 38 0" stroke="#FFC629" stroke-width="6" stroke-linecap="round"/>
+        </svg>`,
+      noPressure: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <rect x="54" y="60" width="112" height="60" rx="30" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <circle cx="88" cy="90" r="20" fill="#FFC629" stroke="#1A1A1A" stroke-width="4"/>
+          <text x="132" y="95" text-anchor="middle" fill="#1A1A1A" font-size="13" font-weight="900">CHILL</text>
+        </svg>`,
+      heartPing: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <path d="M110 132S56 102 56 68c0-15 12-26 26-26 11 0 21 6 28 16 7-10 17-16 28-16 14 0 26 11 26 26 0 34-54 64-54 64Z" fill="#FFC629" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/>
+          <circle cx="158" cy="48" r="10" fill="#1A1A1A"/>
+        </svg>`,
+      listenEar: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <rect x="54" y="52" width="112" height="74" rx="22" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <path d="M84 92c0-12 10-22 22-22 10 0 18 7 18 16 0 10-8 14-12 20-3 4-4 8-4 10" stroke="#1A1A1A" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="108" cy="90" r="7" fill="#FFC629"/>
+        </svg>`,
+      twoChairs: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <rect x="52" y="96" width="116" height="12" rx="6" fill="#1A1A1A"/>
+          <circle cx="80" cy="70" r="16" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <circle cx="140" cy="70" r="16" fill="#FFC629" stroke="#1A1A1A" stroke-width="5"/>
+          <path d="M100 66h20" stroke="#1A1A1A" stroke-width="4" stroke-dasharray="4 5" stroke-linecap="round"/>
+        </svg>`,
+      smallCare: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <rect x="64" y="48" width="92" height="90" rx="18" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <path d="M86 78l8 8 16-16" stroke="#FFC629" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M86 106l8 8 16-16" stroke="#1A1A1A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M122 78h16M122 106h16" stroke="#1A1A1A" stroke-width="5" stroke-linecap="round"/>
+        </svg>`,
+      helpingHand: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <rect x="64" y="66" width="92" height="58" rx="14" fill="#FFC629" stroke="#1A1A1A" stroke-width="5"/>
+          <path d="M64 88h92" stroke="#1A1A1A" stroke-width="5"/>
+          <path d="M110 66v58" stroke="#1A1A1A" stroke-width="5"/>
+          <path d="M110 66c-18-24-38-6-18 0h36c20-6 0-24-18 0Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+        </svg>`,
+      sleepBed: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <rect x="44" y="96" width="132" height="28" rx="10" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <rect x="52" y="76" width="42" height="24" rx="10" fill="#FFC629" stroke="#1A1A1A" stroke-width="5"/>
+          <path d="M52 124v16M168 124v16" stroke="#1A1A1A" stroke-width="6" stroke-linecap="round"/>
+          <text x="140" y="66" fill="#1A1A1A" font-size="18" font-weight="900">Zzz</text>
+        </svg>`,
+      homeCozy: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <path d="M50 92l60-46 60 46" stroke="#1A1A1A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="66" y="88" width="88" height="54" rx="10" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <rect x="98" y="106" width="24" height="36" rx="6" fill="#FFC629" stroke="#1A1A1A" stroke-width="4"/>
+        </svg>`,
+      coffeeCup: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <rect x="66" y="72" width="76" height="58" rx="16" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <path d="M142 84h14a12 12 0 0 1 0 24h-14" stroke="#1A1A1A" stroke-width="5"/>
+          <rect x="76" y="82" width="56" height="16" rx="6" fill="#FFC629"/>
+          <path d="M88 54c0 6-6 8-6 14M106 50c0 6-6 8-6 14M124 54c0 6-6 8-6 14" stroke="#1A1A1A" stroke-width="4" stroke-linecap="round"/>
+        </svg>`,
+      quietCafe: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <path d="M48 124h124" stroke="#1A1A1A" stroke-width="6" stroke-linecap="round"/>
+          <rect x="86" y="74" width="48" height="50" rx="12" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <circle cx="110" cy="64" r="14" fill="#FFC629" stroke="#1A1A1A" stroke-width="4"/>
+        </svg>`,
+      lockThought: `
+        <svg viewBox="0 0 220 180" fill="none">
+          <circle cx="110" cy="90" r="68" fill="#FFE89C"/>
+          <path d="M84 78V62a26 26 0 0 1 52 0v16" stroke="#1A1A1A" stroke-width="6"/>
+          <rect x="68" y="78" width="84" height="58" rx="16" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="5"/>
+          <circle cx="110" cy="104" r="9" fill="#FFC629" stroke="#1A1A1A" stroke-width="4"/>
+          <path d="M110 113v10" stroke="#1A1A1A" stroke-width="5" stroke-linecap="round"/>
+        </svg>`
+    };
+
+    const CARDS = [
+      // A. Ritme Chat & Energi
+      { category: "Ritme Chat", emoji: "🔋", icon: "batteryLow", text: "Kalau lagi capek atau hectic kerja, aku lebih nyaman didiemin dulu daripada ditanya-tanya." },
+      { category: "Ritme Chat", emoji: "🕰️", icon: "clockChill", text: "Nggak masalah sama sekali kalau chat baru dibalas pas jam istirahat atau malam." },
+      { category: "Ritme Chat", emoji: "✨", icon: "sparkleMsg", text: "Pas lagi sibuk banget, dikirimin 'semangat' singkat aja udah cukup bikin tenang." },
+      { category: "Ritme Chat", emoji: "🌙", icon: "moonChat", text: "Malam sebelum tidur adalah waktu paling enak buat ngobrol santai." },
+      { category: "Ritme Chat", emoji: "💬", icon: "shortChat", text: "Lebih suka chat singkat tapi sering daripada sekali kirim langsung panjang banget." },
+
+      // B. Personal Space & Batasan
+      { category: "Personal Space", emoji: "🎧", icon: "headphones", text: "Kadang aku butuh waktu sendiri (me-time) buat recharge tanpa harus selalu lapor." },
+      { category: "Personal Space", emoji: "🔕", icon: "notifBusy", text: "Chat yang terlalu bertubi-tubi pas aku belum sempat balas bikin energiku cepat drop." },
+      { category: "Personal Space", emoji: "😄", icon: "randomFun", text: "Lebih nyaman obrolan santai dan random daripada bahas hal berat lewat chat." },
+      { category: "Personal Space", emoji: "🌊", icon: "calmWave", text: "Kalau ada masalah, aku lebih suka nenangin diri dulu sebelum diajak ngobrol." },
+      { category: "Personal Space", emoji: "😌", icon: "noPressure", text: "Aku ngerasa lebih lega kalau nggak dituntut buat selalu fast response." },
+
+      // C. Love Language & Cara Merasa Disayang
+      { category: "Love Language", emoji: "💛", icon: "heartPing", text: "Aku paling ngerasa disayang waktu dikabarin duluan tanpa diminta." },
+      { category: "Love Language", emoji: "👂", icon: "listenEar", text: "Aku paling ngerasa disayang waktu didengerin cerita tanpa langsung dihakimi." },
+      { category: "Love Language", emoji: "🫶", icon: "twoChairs", text: "Aku ngerasa nyaman waktu ditemenin santai meskipun nggak banyak yang diobrolin." },
+      { category: "Love Language", emoji: "📝", icon: "smallCare", text: "Diingetin hal-hal kecil (makan, istirahat, hati-hati di jalan) itu udah kerasa perhatian banget." },
+      { category: "Love Language", emoji: "🎁", icon: "helpingHand", text: "Aku lebih gampang nunjukin sayang lewat tindakan/bantuan kecil daripada kata-kata manis." },
+
+      // D. Santai & Kebiasaan Ringan
+      { category: "Kebiasaan Ringan", emoji: "🛌", icon: "sleepBed", text: "Kalau lagi suntuk, paling ampuh diobatin pakai tidur atau rebahan." },
+      { category: "Kebiasaan Ringan", emoji: "🏠", icon: "homeCozy", text: "Weekend paling enak dihabisin di rumah daripada keluar ketemu banyak orang." },
+      { category: "Kebiasaan Ringan", emoji: "☕", icon: "coffeeCup", text: "Kopinya wajib ada tiap hari buat bantu nyari mood." },
+      { category: "Kebiasaan Ringan", emoji: "🪑", icon: "quietCafe", text: "Lebih milih nongkrong berdua di tempat tenang daripada tempat yang rame banget." },
+      { category: "Kebiasaan Ringan", emoji: "🔒", icon: "lockThought", text: "Kalau ada hal yang bikin aku nggak nyaman, aku biasanya lebih sering dipendem dulu." }
+    ];
+
+    let currentIndex = 0;
+    let history = []; // { index, action: 'skip' | 'like' | 'super' }
+    let isAnimating = false;
+
+    const cardStack = document.getElementById("cardStack");
+    const counter = document.getElementById("counter");
+    const progressFill = document.getElementById("progressFill");
+    const coverScreen = document.getElementById("coverScreen");
+    const redFlagScreen = document.getElementById("redFlagScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const redFlagInput = document.getElementById("redFlagInput");
+
+    function updateProgress() {
+      const shown = Math.min(currentIndex + 1, CARDS.length);
+      counter.textContent = `${shown} / ${CARDS.length}`;
+      const pct = (currentIndex / CARDS.length) * 100;
+      progressFill.style.width = `${pct}%`;
+    }
+
+    function createCardEl(index, isActive) {
+      const data = CARDS[index];
+      const el = document.createElement("div");
+      el.className = `card ${isActive ? "active-card" : "next-card"}`;
+      el.innerHTML = `
+        <div class="card-visual">
+          <div class="stamp stamp-like">COCOK ✓</div>
+          <div class="stamp stamp-skip">SKIP ✕</div>
+          <div class="stamp stamp-super">★ PENTING</div>
+          ${ICONS[data.icon]}
+        </div>
+        <div class="card-body">
+          <span class="category-pill">${data.emoji} ${data.category}</span>
+          <div class="card-text">${data.text}</div>
+          <div class="card-hint">
+            <span>← Skip</span>
+            <span>Geser / tap tombol</span>
+            <span>Cocok →</span>
+          </div>
+        </div>
+      `;
+      if (isActive) attachDrag(el);
+      return el;
+    }
+
+    function renderDeck() {
+      cardStack.innerHTML = "";
+      updateProgress();
+
+      if (currentIndex >= CARDS.length) {
+        redFlagScreen.classList.add("active");
+        return;
+      }
+
+      if (currentIndex + 1 < CARDS.length) {
+        cardStack.appendChild(createCardEl(currentIndex + 1, false));
+      }
+      cardStack.appendChild(createCardEl(currentIndex, true));
+    }
+
+    function commitAction(action) {
+      if (isAnimating || currentIndex >= CARDS.length) return;
+      const activeCard = cardStack.querySelector(".active-card");
+      if (!activeCard) return;
+
+      isAnimating = true;
+      const likeStamp = activeCard.querySelector(".stamp-like");
+      const skipStamp = activeCard.querySelector(".stamp-skip");
+      const superStamp = activeCard.querySelector(".stamp-super");
+
+      if (action === "like") {
+        likeStamp.style.opacity = 1;
+        activeCard.style.transform = "translateX(135%) rotate(18deg)";
+      } else if (action === "skip") {
+        skipStamp.style.opacity = 1;
+        activeCard.style.transform = "translateX(-135%) rotate(-18deg)";
+      } else if (action === "super") {
+        superStamp.style.opacity = 1;
+        activeCard.style.transform = "translateY(-120%) scale(0.92)";
+      }
+      activeCard.style.opacity = "0";
+
+      const nextCard = cardStack.querySelector(".next-card");
+      if (nextCard) {
+        nextCard.style.transform = "scale(1) translateY(0)";
+        nextCard.style.opacity = "1";
+      }
+
+      history.push({ index: currentIndex, action });
+      currentIndex++;
+
+      setTimeout(() => {
+        isAnimating = false;
+        renderDeck();
+      }, 260);
+    }
+
+    function undoAction() {
+      if (isAnimating || history.length === 0) return;
+      if (redFlagScreen.classList.contains("active")) {
+        redFlagScreen.classList.remove("active");
+      }
+      const last = history.pop();
+      currentIndex = last.index;
+      renderDeck();
+    }
+
+    function attachDrag(card) {
+      let startX = 0;
+      let currentX = 0;
+      let dragging = false;
+      const likeStamp = card.querySelector(".stamp-like");
+      const skipStamp = card.querySelector(".stamp-skip");
+
+      const onStart = (x) => {
+        if (isAnimating) return;
+        dragging = true;
+        startX = x;
+        currentX = 0;
+        card.classList.add("dragging");
+      };
+
+      const onMove = (x) => {
+        if (!dragging) return;
+        currentX = x - startX;
+        const rotate = currentX * 0.055;
+        card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+
+        const ratio = Math.min(Math.abs(currentX) / 90, 1);
+        if (currentX > 0) {
+          likeStamp.style.opacity = ratio;
+          skipStamp.style.opacity = 0;
+        } else {
+          skipStamp.style.opacity = ratio;
+          likeStamp.style.opacity = 0;
+        }
+      };
+
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        card.classList.remove("dragging");
+
+        if (currentX > 95) {
+          commitAction("like");
+        } else if (currentX < -95) {
+          commitAction("skip");
+        } else {
+          card.style.transform = "";
+          likeStamp.style.opacity = 0;
+          skipStamp.style.opacity = 0;
+        }
+      };
+
+      card.addEventListener("pointerdown", (e) => {
+        card.setPointerCapture(e.pointerId);
+        onStart(e.clientX);
+      });
+      card.addEventListener("pointermove", (e) => onMove(e.clientX));
+      card.addEventListener("pointerup", onEnd);
+      card.addEventListener("pointercancel", onEnd);
+    }
+
+    function showResults() {
+      redFlagScreen.classList.remove("active");
+      resultScreen.classList.add("active");
+
+      const superItems = history.filter(h => h.action === "super").map(h => CARDS[h.index].text);
+      const likeItems = history.filter(h => h.action === "like").map(h => CARDS[h.index].text);
+      const rfText = redFlagInput.value.trim();
+
+      document.getElementById("statSuper").textContent = superItems.length;
+      document.getElementById("statLike").textContent = likeItems.length;
+
+      let html = "";
+
+      html += `<div class="sum-section-title">★ Super Relate (${superItems.length})</div>`;
+      if (superItems.length) {
+        html += `<ul class="sum-list super">${superItems.map(t => `<li>${t}</li>`).join("")}</ul>`;
+      } else {
+        html += `<p class="empty-msg">Belum ada yang ditandai bintang.</p>`;
+      }
+
+      html += `<div class="sum-section-title">✓ Cocok (${likeItems.length})</div>`;
+      if (likeItems.length) {
+        html += `<ul class="sum-list">${likeItems.map(t => `<li>${t}</li>`).join("")}</ul>`;
+      } else {
+        html += `<p class="empty-msg">Belum ada yang di-swipe kanan.</p>`;
+      }
+
+      html += `<div class="sum-section-title">🚩 Red Flag Menurut Kamu</div>`;
+      html += rfText
+        ? `<ul class="sum-list"><li>${rfText.replace(/</g, "&lt;")}</li></ul>`
+        : `<p class="empty-msg">Di-skip.</p>`;
+
+      document.getElementById("summaryContent").innerHTML = html;
+    }
+
+    function sendToWA() {
+      const superItems = history.filter(h => h.action === "super").map(h => `• ${CARDS[h.index].text}`);
+      const likeItems = history.filter(h => h.action === "like").map(h => `• ${CARDS[h.index].text}`);
+      const rfText = redFlagInput.value.trim();
+
+      const lines = [
+        "Halo! Ini hasil Safe Space V2 (Mode Santai) aku:",
+        "",
+        `★ Super Relate (${superItems.length}):`,
+        superItems.length ? superItems.join("\n") : "- (kosong)",
+        "",
+        `✓ Cocok (${likeItems.length}):`,
+        likeItems.length ? likeItems.join("\n") : "- (kosong)",
+        "",
+        `🚩 Red flag menurut aku:`,
+        rfText || "- (di-skip)"
+      ];
+
+      const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank");
+    }
+
+    // Event Listeners
+    document.getElementById("btnStart").addEventListener("click", () => {
+      coverScreen.classList.remove("active");
+      renderDeck();
+    });
+
+    document.getElementById("btnUndo").addEventListener("click", undoAction);
+    document.getElementById("btnSkip").addEventListener("click", () => commitAction("skip"));
+    document.getElementById("btnSuper").addEventListener("click", () => commitAction("super"));
+    document.getElementById("btnLike").addEventListener("click", () => commitAction("like"));
+
+    document.getElementById("btnFinish").addEventListener("click", showResults);
+    document.getElementById("btnSkipRf").addEventListener("click", () => {
+      redFlagInput.value = "";
+      showResults();
+    });
+
+    document.getElementById("btnSendWA").addEventListener("click", sendToWA);
+    document.getElementById("btnRestart").addEventListener("click", () => {
+      currentIndex = 0;
+      history = [];
+      redFlagInput.value = "";
+      resultScreen.classList.remove("active");
+      renderDeck();
+    });
+
+    renderDeck();
+  </script>
+</body>
+</html>
